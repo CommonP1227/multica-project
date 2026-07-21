@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "cs2-replay-analyzer"
+version = "0.1.0"
+description = "CS2 demo file data extraction for AI coaching analysis"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "demoparser2>=0.40.0",
+    "pandas>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+]
+
+[project.scripts]
+cs2-analyze = "cs2_replay_analyzer.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cs2_replay_analyzer*"]

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CS2 AI Coach - Demo</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-content">
+        <h1 class="app-title">
+          <span class="title-icon">🎯</span>
+          <span>CS2 AI Coach</span>
+        </h1>
+        <p class="app-subtitle">Upload your .dem file and get AI-powered analysis of your gameplay</p>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Left Panel: Upload + Config -->
+      <div class="left-panel">
+        <!-- Upload Section -->
+        <section class="section upload-section">
+          <div class="section-header">
+            <h2 class="section-title">
+              <span class="section-icon">📁</span>
+              Upload Demo File
+            </h2>
+          </div>
+          <div class="section-body">
+            <div id="dropZone" class="drop-zone">
+              <div class="drop-zone-content">
+                <div class="drop-icon">⬆️</div>
+                <p class="drop-text">Drag & drop your .dem file here</p>
+                <p class="drop-hint">or click to browse</p>
+                <p class="drop-hint">Supports CS2 demo files (max 500MB)</p>
+                <input type="file" id="fileInput" accept=".dem" class="file-input">
+              </div>
+            </div>
+            <div id="fileInfo" class="file-info hidden">
+              <div class="file-info-content">
+                <span class="file-icon">📄</span>
+                <div class="file-details">
+                  <span id="fileName" class="file-name"></span>
+                  <span id="fileSize" class="file-size"></span>
+                </div>
+                <button id="removeFile" class="btn-remove" title="Remove file">✕</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Config Section -->
+        <section class="section config-section">
+          <div class="section-header">
+            <h2 class="section-title">
+              <span class="section-icon">⚙️</span>
+              LLM Configuration
+            </h2>
+          </div>
+          <div class="section-body">
+            <p class="config-hint">Optional – for richer AI analysis. Works without LLM using built-in coaching engine.</p>
+            <div class="form-group">
+              <label for="apiKey" class="form-label">API Key</label>
+              <input type="password" id="apiKey" class="form-input" placeholder="Enter your API key">
+              <button id="toggleApiKey" class="btn-toggle" title="Show/Hide API Key">👁️</button>
+            </div>
+            <div class="form-group">
+              <label for="baseUrl" class="form-label">Base URL</label>
+              <input type="url" id="baseUrl" class="form-input" placeholder="https://api.openai.com/v1">
+            </div>
+            <div class="form-group">
+              <label for="modelId" class="form-label">Model ID</label>
+              <input type="text" id="modelId" class="form-input" placeholder="gpt-4">
+            </div>
+            <div class="form-actions">
+              <button id="saveConfig" class="btn btn-secondary">Save Config</button>
+              <button id="loadConfig" class="btn btn-ghost">Load Saved</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Panel: Results -->
+      <div class="right-panel">
+        <section class="section results-section">
+          <div class="section-header">
+            <h2 class="section-title">
+              <span class="section-icon">📊</span>
+              Analysis Results
+            </h2>
+            <button id="clearResults" class="btn btn-ghost btn-sm">Clear</button>
+          </div>
+          <div class="section-body">
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state hidden">
+              <div class="loading-spinner"></div>
+              <p class="loading-text">Analyzing your demo file...</p>
+              <p class="loading-hint">This may take a minute</p>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state">
+              <div class="empty-icon">🎮</div>
+              <p class="empty-text">Upload a .dem file and click Analyze to see results</p>
+            </div>
+
+            <!-- Results Content -->
+            <div id="resultsContent" class="results-content hidden">
+              <!-- Analysis sections will be dynamically inserted here -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+      <button id="analyzeBtn" class="btn btn-primary btn-analyze" disabled>
+        <span class="btn-icon">🔍</span>
+        Analyze Demo
+      </button>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+  </div>
+
+  <!-- Global Utilities -->
+  <script>
+    /**
+     * Show a toast notification
+     * @param {string} message - Notification message
+     * @param {'success'|'error'|'warning'|'info'} type - Notification type
+     * @param {number} duration - Auto-dismiss duration in ms (default 3000)
+     */
+    function showToast(message, type, duration) {
+      type = type || 'info';
+      duration = duration || 3000;
+      var container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      var toast = document.createElement('div');
+      toast.className = 'toast toast-' + type;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      // Trigger enter animation
+      requestAnimationFrame(function() { toast.classList.add('toast-show'); });
+
+      // Auto-dismiss
+      setTimeout(function() {
+        toast.classList.remove('toast-show');
+        toast.classList.add('toast-hide');
+        setTimeout(function() { toast.remove(); }, 300);
+      }, duration);
+    }
+  </script>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/upload.js"></script>
+  <script src="js/results.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

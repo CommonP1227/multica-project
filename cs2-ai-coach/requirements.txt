@@ -1,0 +1,9 @@
+# CS2 AI Coach - Backend Dependencies
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+python-multipart>=0.0.9
+httpx>=0.27.0
+
+# Demo parser (from cs2_replay_analyzer)
+demoparser2>=0.40.0
+pandas>=2.0.0
