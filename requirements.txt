@@ -1,2 +1,4 @@
 demoparser2>=0.40.0
 pandas>=2.0.0
+flask>=3.0.0
+httpx>=0.25.0

@@ -1,6 +1,7 @@
 /**
  * Results Module
- * Handles displaying analysis results in structured sections
+ * Handles displaying analysis results with 0-100 scoring,
+ * match statistics, and structured coaching feedback.
  */
 
 const Results = (() => {
@@ -8,6 +9,8 @@ const Results = (() => {
   let loadingState = null;
   let emptyState = null;
   let resultsContent = null;
+  let loadingText = null;
+  let loadingHint = null;
 
   /**
    * Initialize the results component
@@ -16,6 +19,8 @@ const Results = (() => {
     loadingState = document.getElementById('loadingState');
     emptyState = document.getElementById('emptyState');
     resultsContent = document.getElementById('resultsContent');
+    loadingText = loadingState.querySelector('.loading-text');
+    loadingHint = loadingState.querySelector('.loading-hint');
   }
 
   /**
@@ -25,6 +30,17 @@ const Results = (() => {
     loadingState.classList.remove('hidden');
     emptyState.classList.add('hidden');
     resultsContent.classList.add('hidden');
+    updateLoadingText('Analyzing your demo file...', 'This may take a minute');
+  }
+
+  /**
+   * Update loading state text
+   * @param {string} text - Primary loading text
+   * @param {string} hint - Secondary hint text
+   */
+  function updateLoadingText(text, hint) {
+    if (loadingText) loadingText.textContent = text;
+    if (loadingHint) loadingHint.textContent = hint || '';
   }
 
   /**
@@ -38,65 +54,123 @@ const Results = (() => {
 
   /**
    * Show results
-   * @param {Object} analysis - Analysis results object
+   * @param {Object} analysis - Analysis results object from backend
    */
   function showResults(analysis) {
     loadingState.classList.add('hidden');
     emptyState.classList.add('hidden');
     resultsContent.classList.remove('hidden');
-
-    // Clear previous results
     resultsContent.innerHTML = '';
 
-    // Render each analysis section
-    if (analysis.summary) {
+    // Match overview (if available)
+    if (analysis.match_info || analysis.match_stats) {
+      resultsContent.appendChild(createMatchOverview(analysis));
+    }
+
+    // Overall score
+    if (analysis.overall) {
       resultsContent.appendChild(createSection({
         icon: '📋',
-        title: 'Summary',
-        content: analysis.summary,
-        score: analysis.summaryScore
+        title: 'Overall Assessment',
+        content: analysis.overall.description,
+        score: analysis.overall.score,
       }));
     }
 
+    // Aim analysis
     if (analysis.aim) {
       resultsContent.appendChild(createSection({
         icon: '🎯',
         title: 'Aim Analysis',
         content: analysis.aim.description,
-        score: analysis.aim.score
+        score: analysis.aim.score,
       }));
     }
 
+    // Counter-strafe
     if (analysis.counterStrafe) {
       resultsContent.appendChild(createSection({
         icon: '🛑',
         title: 'Counter-Strafe',
         content: analysis.counterStrafe.description,
-        score: analysis.counterStrafe.score
+        score: analysis.counterStrafe.score,
       }));
     }
 
+    // Positioning
     if (analysis.positioning) {
       resultsContent.appendChild(createSection({
         icon: '📍',
         title: 'Positioning',
         content: analysis.positioning.description,
-        score: analysis.positioning.score
+        score: analysis.positioning.score,
       }));
     }
 
+    // Utility
     if (analysis.utility) {
       resultsContent.appendChild(createSection({
         icon: '💣',
         title: 'Utility Usage',
         content: analysis.utility.description,
-        score: analysis.utility.score
+        score: analysis.utility.score,
       }));
     }
 
+    // Tips
     if (analysis.tips && analysis.tips.length > 0) {
       resultsContent.appendChild(createTipsSection(analysis.tips));
     }
+  }
+
+  /**
+   * Create match overview card with stats
+   * @param {Object} analysis - Full analysis object
+   * @returns {HTMLElement} Overview element
+   */
+  function createMatchOverview(analysis) {
+    const card = document.createElement('div');
+    card.className = 'match-overview';
+
+    const matchInfo = analysis.match_info || {};
+    const stats = analysis.match_stats || {};
+    const playerName = analysis.player_name || 'Player';
+
+    card.innerHTML = `
+      <div class="overview-header">
+        <span class="overview-icon">🎮</span>
+        <span class="overview-title">${escapeHtml(playerName)}</span>
+        ${matchInfo.map ? `<span class="overview-map">${escapeHtml(matchInfo.map)}</span>` : ''}
+      </div>
+      <div class="overview-stats">
+        <div class="stat-item">
+          <span class="stat-value">${stats.kills ?? '-'}</span>
+          <span class="stat-label">Kills</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">${stats.deaths ?? '-'}</span>
+          <span class="stat-label">Deaths</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">${stats.assists ?? '-'}</span>
+          <span class="stat-label">Assists</span>
+        </div>
+        <div class="stat-item ${getKdClass(stats.kd_ratio)}">
+          <span class="stat-value">${stats.kd_ratio ?? '-'}</span>
+          <span class="stat-label">K/D</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">${stats.headshot_pct != null ? stats.headshot_pct + '%' : '-'}</span>
+          <span class="stat-label">HS%</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">${stats.adr ?? '-'}</span>
+          <span class="stat-label">ADR</span>
+        </div>
+      </div>
+    `;
+
+    return card;
   }
 
   /**
@@ -114,8 +188,13 @@ const Results = (() => {
     header.innerHTML = `
       <span class="analysis-icon">${icon}</span>
       <span class="analysis-title">${escapeHtml(title)}</span>
-      ${score !== undefined ? `<span class="analysis-score ${getScoreClass(score)}">${score}/10</span>` : ''}
+      ${score !== undefined ? `<span class="analysis-score ${getScoreClass(score)}">${score}/100</span>` : ''}
     `;
+
+    // Score bar
+    const scoreBar = document.createElement('div');
+    scoreBar.className = 'score-bar-track';
+    scoreBar.innerHTML = `<div class="score-bar-fill ${getScoreClass(score)}" style="width: ${Math.min(score, 100)}%"></div>`;
 
     // Body
     const body = document.createElement('div');
@@ -125,9 +204,11 @@ const Results = (() => {
     // Toggle body visibility on header click
     header.addEventListener('click', () => {
       body.classList.toggle('hidden');
+      scoreBar.classList.toggle('hidden');
     });
 
     section.appendChild(header);
+    section.appendChild(scoreBar);
     section.appendChild(body);
 
     return section;
@@ -142,7 +223,6 @@ const Results = (() => {
     const section = document.createElement('div');
     section.className = 'analysis-section';
 
-    // Header
     const header = document.createElement('div');
     header.className = 'analysis-header';
     header.innerHTML = `
@@ -150,23 +230,21 @@ const Results = (() => {
       <span class="analysis-title">Tips & Recommendations</span>
     `;
 
-    // Body
     const body = document.createElement('div');
     body.className = 'analysis-body';
 
     const tipsList = document.createElement('ul');
-    tipsList.style.cssText = 'list-style: none; padding: 0; margin: 0;';
+    tipsList.className = 'tips-list';
 
     tips.forEach(tip => {
       const li = document.createElement('li');
-      li.style.cssText = 'padding: 8px 0; border-bottom: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.9rem;';
+      li.className = 'tip-item';
       li.textContent = tip;
       tipsList.appendChild(li);
     });
 
     body.appendChild(tipsList);
 
-    // Toggle body visibility on header click
     header.addEventListener('click', () => {
       body.classList.toggle('hidden');
     });
@@ -178,14 +256,25 @@ const Results = (() => {
   }
 
   /**
-   * Get CSS class based on score value
-   * @param {number} score - Score value (0-10)
+   * Get CSS class based on score value (0-100)
+   * @param {number} score - Score value (0-100)
    * @returns {string} CSS class name
    */
   function getScoreClass(score) {
-    if (score >= 7) return 'score-good';
-    if (score >= 4) return 'score-medium';
+    if (score >= 70) return 'score-good';
+    if (score >= 40) return 'score-medium';
     return 'score-bad';
+  }
+
+  /**
+   * Get CSS class for K/D ratio display
+   * @param {number} kd - K/D ratio
+   * @returns {string} CSS class name
+   */
+  function getKdClass(kd) {
+    if (kd >= 1.5) return 'stat-highlight-good';
+    if (kd >= 1.0) return '';
+    return 'stat-highlight-bad';
   }
 
   /**
@@ -210,8 +299,9 @@ const Results = (() => {
   return {
     setup,
     showLoading,
+    updateLoadingText,
     showEmpty,
     showResults,
-    clear
+    clear,
   };
 })();

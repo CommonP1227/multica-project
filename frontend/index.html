@@ -38,6 +38,7 @@
                 <div class="drop-icon">⬆️</div>
                 <p class="drop-text">Drag & drop your .dem file here</p>
                 <p class="drop-hint">or click to browse</p>
+                <p class="drop-hint">Supports CS2 demo files (max 500MB)</p>
                 <input type="file" id="fileInput" accept=".dem" class="file-input">
               </div>
             </div>
@@ -63,6 +64,7 @@
             </h2>
           </div>
           <div class="section-body">
+            <p class="config-hint">Optional – for richer AI analysis. Works without LLM using built-in coaching engine.</p>
             <div class="form-group">
               <label for="apiKey" class="form-label">API Key</label>
               <input type="password" id="apiKey" class="form-input" placeholder="Enter your API key">
@@ -70,7 +72,7 @@
             </div>
             <div class="form-group">
               <label for="baseUrl" class="form-label">Base URL</label>
-              <input type="url" id="baseUrl" class="form-input" placeholder="https://api.example.com/v1">
+              <input type="url" id="baseUrl" class="form-input" placeholder="https://api.openai.com/v1">
             </div>
             <div class="form-group">
               <label for="modelId" class="form-label">Model ID</label>
@@ -124,7 +126,41 @@
         Analyze Demo
       </button>
     </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
   </div>
+
+  <!-- Global Utilities -->
+  <script>
+    /**
+     * Show a toast notification
+     * @param {string} message - Notification message
+     * @param {'success'|'error'|'warning'|'info'} type - Notification type
+     * @param {number} duration - Auto-dismiss duration in ms (default 3000)
+     */
+    function showToast(message, type, duration) {
+      type = type || 'info';
+      duration = duration || 3000;
+      var container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      var toast = document.createElement('div');
+      toast.className = 'toast toast-' + type;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      // Trigger enter animation
+      requestAnimationFrame(function() { toast.classList.add('toast-show'); });
+
+      // Auto-dismiss
+      setTimeout(function() {
+        toast.classList.remove('toast-show');
+        toast.classList.add('toast-hide');
+        setTimeout(function() { toast.remove(); }, 300);
+      }, duration);
+    }
+  </script>
 
   <!-- Scripts -->
   <script src="js/config.js"></script>

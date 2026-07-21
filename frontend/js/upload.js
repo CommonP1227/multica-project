@@ -178,12 +178,11 @@ const Upload = (() => {
   }
 
   /**
-   * Show an error message (temporary alert for now)
+   * Show an error message via toast notification
    * @param {string} message - Error message
    */
   function showError(message) {
-    // Simple alert for demo; can be replaced with a toast/notification
-    alert(message);
+    showToast(message, 'error');
   }
 
   /**
